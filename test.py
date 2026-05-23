@@ -1,53 +1,46 @@
 import streamlit as st
 from groq import Groq
-from dotenv import load_dotenv
-import os
 
-# Load environment variables
-load_dotenv()
-
-# Initialize Groq client
+# Groq client
 client = Groq(
-    api_key=os.getenv("GROQ_API_KEY")
+    api_key=st.secrets["GROQ_API_KEY"]
 )
 
-# Page config
+# Page settings
 st.set_page_config(
     page_title="AI Chatbot",
-    page_icon="🤖",
-    layout="centered"
+    page_icon="🤖"
 )
 
 st.title("🤖 Groq AI Chatbot")
 
-# Store chat history
+# Chat history
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Display previous messages
+# Display old chats
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-# User input
+# Input
 user_input = st.chat_input("Type your message...")
 
 if user_input:
 
-    # Save user message
+    # Show user message
     st.session_state.messages.append({
         "role": "user",
         "content": user_input
     })
 
-    # Display user message
     with st.chat_message("user"):
         st.markdown(user_input)
 
-    # Generate AI response
+    # AI response
     with st.chat_message("assistant"):
 
-        response_placeholder = st.empty()
+        placeholder = st.empty()
 
         full_response = ""
 
@@ -58,15 +51,16 @@ if user_input:
         )
 
         for chunk in response:
+
             content = chunk.choices[0].delta.content
 
             if content:
                 full_response += content
-                response_placeholder.markdown(full_response + "▌")
+                placeholder.markdown(full_response + "▌")
 
-        response_placeholder.markdown(full_response)
+        placeholder.markdown(full_response)
 
-    # Save assistant response
+    # Save response
     st.session_state.messages.append({
         "role": "assistant",
         "content": full_response
